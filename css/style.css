@@ -108,3 +108,16 @@ input.field:focus, textarea.field:focus { border-color: var(--mint); }
 .home .guide-links { margin: -6px 0 0; font-size: 15px; color: var(--ink-3); }
 .home .guide-links a { color: var(--mint-d); font-weight: 700; }
 .p-guide { display: block; text-align: center; color: var(--mint-d); font-weight: 700; font-size: 14px; margin-top: 6px; }
+
+/* 게임 예시 (진행 화면·폰 공통) */
+.game-example { background: #fff; border: 2px dashed var(--line); border-radius: 18px; padding: 12px 18px; text-align: center; }
+.game-example .ex-title { font-weight: 900; color: var(--pink); margin-bottom: 6px; }
+.game-example .ex-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+.game-example .ex-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.game-example .ex-word { font-size: 2.4em; font-weight: 900; line-height: 1.1; }
+.game-example .ex-opts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.game-example .ex-opt { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: .85em; }
+.game-example .ex-opt i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.game-example .ex-opt.ans { outline: 3px solid var(--mint); background: var(--mint-l); }
+.game-example .ex-ans { font-weight: 700; }
+.game-example .ex-ans b { color: var(--mint-d); }

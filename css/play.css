@@ -116,3 +116,11 @@ body.player { min-height: 100vh; min-height: 100dvh; display: flex; flex-directi
 .ox-btn.wrong { opacity: .9; filter: grayscale(.6); }
 .ox-fb { min-height: 50px; text-align: center; font-weight: 700; line-height: 1.45; }
 .ox-fb.ok { color: var(--mint-d); } .ox-fb.no { color: var(--pink); }
+
+/* v2 */
+.p-tip { background: var(--yellow-xl); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin: 0; color: var(--ink-2); }
+.p-card .p-tip { margin-top: 6px; }
+.p-card .btn.block { margin-top: 6px; }
+.p-card.intro .game-example { font-size: 15px; width: 100%; }
+.p-join h2 + .p-soft { margin-top: -8px; }
+.p-new input { min-width: 0; }
