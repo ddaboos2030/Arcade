@@ -232,3 +232,15 @@ body.host { height: 100vh; display: flex; flex-direction: column; overflow: hidd
 .intro.has-ex .em { font-size: 4.2em; }
 .intro.has-ex h1 { font-size: 3em; margin: .15em 0; }
 .intro.has-ex ol { font-size: 1.45em; line-height: 1.6; }
+
+/* 최종 발표 메달 색 (공개된 1~3위) */
+.fl.m1.shown { background: linear-gradient(135deg, #FFE27A, #F2C41E 55%, #D9A400); color: #4A3800; transform: scale(1.03); box-shadow: 0 6px 20px rgba(217,164,0,.45); }
+.fl.m2.shown { background: linear-gradient(135deg, #F4F6F8, #C9CED6 55%, #A7AEB8); color: #333; box-shadow: 0 6px 18px rgba(120,130,145,.4); }
+.fl.m3.shown { background: linear-gradient(135deg, #F3C9A2, #D08A4F 55%, #A9622C); color: #fff; box-shadow: 0 6px 18px rgba(169,98,44,.4); }
+.fl.m1.shown .rk, .fl.m2.shown .rk, .fl.m3.shown .rk { color: inherit; }
+.fl.m1.shown em, .fl.m2.shown em, .fl.m3.shown em { color: inherit; }
+.fl.m1:not(.shown), .fl.m2:not(.shown), .fl.m3:not(.shown) { border: 2px dashed var(--line); }
+.fl.win { font-size: inherit; }
+.final-list.cols3 .fl.m1.shown, .final-list.cols2 .fl.m1.shown { font-size: 1.15em; }
+.fl.shown.m1, .fl.shown.m2, .fl.shown.m3 { animation: medalIn .6s cubic-bezier(.2,1.5,.4,1); }
+@keyframes medalIn { from { transform: scale(.6); opacity: 0; } }

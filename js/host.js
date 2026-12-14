@@ -26,7 +26,6 @@
   let notice = {};      // cid -> 안내 문구
   let ask = {};         // cid -> 이미 접속 중인 아이디 확인 요청
   let playT0 = 0, playTimer = null, simTimer = null, endSoon = null;
-  let finalFrom = 0;    // 최종 발표: 이 순번부터 공개됨
   let lastResult = null;
   let boardMode = null; // {mid: n} 또는 {mid: 0}
 
@@ -346,27 +345,43 @@
     if (mid) U.sfx.fanfare();
   }
 
-  // 최종 발표: 11위 아래는 한 번에, 10위부터는 한 명씩
+  // 최종 발표: 뒤에서 1등 → 4위 이하 한 번에 → 3등 → 2등 → 1등
+  let finalStep = 0;
+  function finalSteps() {
+    const sorted = sortedPlayers();
+    const ranks = sorted.map((p, i) => rankOf(sorted, i, x => x.pts));
+    const last = Math.max(...ranks);
+    const steps = [];
+    if (last > 3) steps.push({ label: '뒤에서 1등 공개', test: r => r === last, sfx: 'drum' });
+    if (ranks.some(r => r > 3 && r !== last)) steps.push({ label: '1~3위 빼고 모두 공개', test: r => r > 3, sfx: 'drum' });
+    [[3, '🥉 3등 공개'], [2, '🥈 2등 공개'], [1, '🥇 1등 공개']].forEach(([k, label]) => {
+      if (ranks.includes(k)) steps.push({ label, test: r => r === k, sfx: k === 1 ? 'win' : 'medal' });
+    });
+    return { sorted, ranks, steps };
+  }
   function startFinal() {
     if (!D.players.length) return U.toast('참가자가 없어요');
-    finalFrom = D.players.length; go('final');
+    finalStep = 0; go('final');
   }
   function drawFinal() {
-    const sorted = sortedPlayers();
+    const { sorted, ranks, steps } = finalSteps();
     const N = sorted.length;
+    const shownTest = r => steps.slice(0, finalStep).some(st => st.test(r));
     const cols = N > 20 ? 3 : N > 10 ? 2 : 1;
     const list = h('div', { class: 'final-list cols' + cols + (N > 8 ? ' dense' : ''), style: { gridTemplateRows: `repeat(${Math.ceil(N / cols)}, auto)` } });
     sorted.forEach((p, i) => {
-      const shown = i >= finalFrom;
-      const rk = rankOf(sorted, i, x => x.pts);
-      list.append(h('div', { class: 'fl' + (shown ? ' shown' : '') + (rk === 1 && shown ? ' win' : '') },
-        h('span', { class: 'rk' }, rk === 1 && shown ? '👑' : rk + '위'), h('b', null, shown ? p.name : '? ? ?'), h('em', null, shown ? p.pts + '점' : '')));
+      const rk = ranks[i];
+      const shown = shownTest(rk);
+      const medal = rk <= 3 ? ' m' + rk : '';
+      list.append(h('div', { class: 'fl' + medal + (shown ? ' shown' : '') + (rk === 1 && shown ? ' win' : '') },
+        h('span', { class: 'rk' }, shown && rk <= 3 ? ['🥇', '🥈', '🥉'][rk - 1] + ' ' + rk + '위' : rk + '위'),
+        h('b', null, shown ? p.name : '? ? ?'), h('em', null, shown ? p.pts + '점' : '')));
     });
-    const doneAll = finalFrom <= 0;
-    const winners = sorted.filter((p, i) => rankOf(sorted, i, x => x.pts) === 1).map(p => p.name).join(', ');
+    const doneAll = finalStep >= steps.length;
+    const winners = sorted.filter((p, i) => ranks[i] === 1).map(p => p.name).join(', ');
     stage.append(h('div', { class: 'final' }, h('h1', null, doneAll ? '🏆 우승 ' + winners + '!' : '최종 순위 발표'), list));
-    const label = doneAll ? '끝!' : finalFrom === N ? (N > 10 ? '11위 아래 한 번에 공개' : '꼴찌부터 공개') : `${finalFrom}위 공개`;
-    foot.append(btn('게임 화면으로', 'ghost', back, 'Esc'), btn(label, 'pink', next, 'Space'));
+    const label = doneAll ? '끝!' : steps[finalStep].label;
+    foot.append(btn('게임 화면으로', 'ghost', back, 'Esc'), btn(label, doneAll ? 'ghost' : 'pink', next, 'Space'));
   }
 
   // ---------- 진행 흐름 ----------
@@ -395,11 +410,13 @@
     }
     if (phase === 'board') return go('select');
     if (phase === 'final') {
-      const N = D.players.length;
-      if (finalFrom <= 0) return;
-      finalFrom = (finalFrom === N && N > 10) ? 10 : finalFrom - 1;
+      const { steps } = finalSteps();
+      if (finalStep >= steps.length) return;
+      const st = steps[finalStep++];
       redraw();
-      if (finalFrom <= 0) { U.confetti(5000); U.sfx.fanfare(); } else U.sfx.drum();
+      if (st.sfx === 'win') { U.confetti(6000); U.sfx.fanfare(); setTimeout(U.sfx.fanfare, 900); }
+      else if (st.sfx === 'medal') { U.confetti(1500); U.sfx.fanfare(); }
+      else U.sfx.drum();
     }
   }
   function back() {
