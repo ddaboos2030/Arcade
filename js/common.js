@@ -17,9 +17,21 @@
     }
     for (const kid of kids.flat()) {
       if (kid == null || kid === false) continue;
-      el.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+      el.appendChild(typeof kid === 'object' ? kid : document.createTextNode(typeof kid === 'string' ? U.nb(kid) : String(kid)));
     }
     return el;
+  };
+  // 폰에서 마지막 짧은 단어(누르세요, STOP!, → 빨강, 💪 등)만 홀로 다음 줄로 떨어지지 않게
+  // 마지막 두 단어와 화살표 앞뒤를 줄바꿈 없는 공백으로 묶음
+  U.nb = function (s) {
+    if (typeof s !== 'string' || s.length < 8 || s.indexOf(' ') < 0) return s;
+    s = s.replace(/ (→)/g, '\u00a0$1').replace(/(→) /g, '$1\u00a0');
+    const i = s.lastIndexOf(' ');
+    if (i > 0 && s.length - i - 1 <= 7) {
+      const j = s.lastIndexOf(' ', i - 1);
+      if (s.length - j - 1 <= 13) s = s.slice(0, i) + '\u00a0' + s.slice(i + 1);
+    }
+    return s;
   };
   U.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   U.sleep = ms => new Promise(r => setTimeout(r, ms));

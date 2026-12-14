@@ -159,7 +159,7 @@
   }
   function renderJoin() {
     const inp = h('input', {
-      id: 'idinput', class: 'field', maxlength: 12, placeholder: '아이디 (닉네임, 최대 12자)',
+      id: 'idinput', class: 'field', maxlength: 12, placeholder: '아이디 (닉네임)',
       autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go',
     });
     inp.value = U.store.get('dba-name', '') || '';

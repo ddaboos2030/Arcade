@@ -121,3 +121,8 @@ input.field:focus, textarea.field:focus { border-color: var(--mint); }
 .game-example .ex-opt.ans { outline: 3px solid var(--mint); background: var(--mint-l); }
 .game-example .ex-ans { font-weight: 700; }
 .game-example .ex-ans b { color: var(--mint-d); }
+
+/* 자연스러운 줄바꿈: 단어 단위로 끊고(keep-all), 줄 길이를 고르게 맞춤 */
+p, li, small, .p-tip, .g-hint, .ox-fb, .tip, figcaption { text-wrap: pretty; }
+h1, h2, h3, .p-card h2, .p-soft, .p-tip, .p-card li, .ox-q, .ox-fb, .g-done span, .p-big, .toast { text-wrap: balance; }
+.toast { max-width: calc(100vw - 32px); text-align: center; line-height: 1.45; border-radius: 18px; }

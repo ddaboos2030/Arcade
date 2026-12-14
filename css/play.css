@@ -124,3 +124,23 @@ body.player { min-height: 100vh; min-height: 100dvh; display: flex; flex-directi
 .p-card.intro .game-example { font-size: 15px; width: 100%; }
 .p-join h2 + .p-soft { margin-top: -8px; }
 .p-new input { min-width: 0; }
+
+/* 좁은 폰(320~400px)에서 글자 크기와 줄바꿈 조정 */
+.p-card { padding: 26px clamp(14px, 5vw, 22px); }
+.p-card h2 { font-size: clamp(21px, 6.4vw, 26px); line-height: 1.3; }
+.p-card.intro ul { font-size: clamp(15px, 4.6vw, 18px); line-height: 1.6; padding-left: 1.1em; }
+.p-card.intro li { margin-bottom: 4px; }
+.p-soft { line-height: 1.55; }
+.p-join h2 { font-size: clamp(20px, 6vw, 22px); }
+.ox-q { font-size: clamp(19px, 6vw, 23px); line-height: 1.5; }
+.ox-fb { font-size: clamp(14px, 4.2vw, 16px); }
+.g-hint { line-height: 1.4; }
+
+/* 색깔 함정 예시: 폰에서는 두 예시를 나란히, 보기는 2×2로 */
+.p-card.intro .game-example { padding: 10px 8px; }
+.p-card.intro .game-example .ex-row { flex-wrap: nowrap; gap: 8px; }
+.p-card.intro .game-example .ex-item { flex: 1; min-width: 0; }
+.p-card.intro .game-example .ex-word { font-size: clamp(26px, 8vw, 32px); }
+.p-card.intro .game-example .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; }
+.p-card.intro .game-example .ex-opt { justify-content: center; font-size: 12px; padding: 3px 4px; }
+.p-card.intro .game-example .ex-ans { font-size: 14px; }
