@@ -1,4 +1,4 @@
-/* 따부스 오락실 — 미니게임 8종
+/* 따부스 오락실 — 미니게임 8종 + 연습 게임(풍선 터뜨리기)
  * 각 게임: play(el, ctx) → { stop() }
  *   ctx.rng      같은 판이면 모든 폰에서 같은 난수
  *   ctx.report(v) 진행 상황(큰 화면 중계용)
@@ -405,6 +405,52 @@
     },
   });
 
-  window.GAMES = GAMES;
-  window.GAME = id => GAMES.find(g => g.id === id);
+  /* 연습 게임: 풍선 터뜨리기 — 처음 오는 사람도 바로 감 잡는 '보이면 터치' 게임 */
+  const BALLOON_COLORS = ['#6EC3AD', '#F2C41E', '#E3197D', '#F7DA8B', '#3E9C86'];
+  const PRACTICE_GAME = {
+    id: 'balloon', name: '풍선 터뜨리기', emoji: '🎈', color: 'var(--mint)', sec: 15, live: 'count', unit: '개', practice: true,
+    rules: ['아래에서 떠오르는 풍선을 손가락으로 톡! 터뜨리세요', '하나 터뜨릴 때마다 +1개, 많이 터뜨린 사람이 1등', '연습 게임이라 점수에는 반영되지 않아요'],
+    play(el, ctx) {
+      const r = ctx.rng;
+      const sec = this.sec;
+      // 같은 판이면 모든 폰에서 같은 풍선이 같은 위치·순서로 떠오름
+      const plan = []; let t = 300;
+      while (t < sec * 1000 - 600) {
+        plan.push({ t, x: 6 + r() * 70, dur: 2600 + r() * 1200, c: r.pick(BALLOON_COLORS), logo: r() < 0.25, size: 0.9 + r() * 0.3 });
+        t += 330 + r() * 300;
+      }
+      let n = 0;
+      const rep = throttled(ctx.report);
+      const cnt = h('div', { class: 'g-hint big' }, '0개');
+      const sky = h('div', { class: 'balloon-sky' });
+      const g = timed(el, ctx, '풍선 터뜨리기', sec, () => { timers.forEach(clearTimeout); ctx.done(n, n + '개'); });
+      el.appendChild(h('div', { class: 'g-body' }, cnt, sky));
+      const timers = [];
+      plan.forEach(b => {
+        timers.push(setTimeout(() => {
+          if (g.ended) return;
+          const el2 = h('button', {
+            class: 'balloon' + (b.logo ? ' logo' : ''),
+            style: { left: b.x + '%', background: b.c, animationDuration: b.dur + 'ms', '--s': b.size },
+          }, b.logo ? h('img', { src: 'img/logo-mark.png', alt: '' }) : null);
+          let popped = false;
+          el2.addEventListener('pointerdown', e => {
+            e.preventDefault(); if (popped || g.ended) return; popped = true;
+            n++; cnt.textContent = n + '개'; rep(n); U.sfx.pop(); U.vibrate(15);
+            const rect = el2.getBoundingClientRect(), base = sky.getBoundingClientRect();
+            const plus = h('span', { class: 'balloon-plus', style: { left: (rect.left - base.left + rect.width / 2) + 'px', top: (rect.top - base.top) + 'px' } }, '+1');
+            sky.append(plus); setTimeout(() => plus.remove(), 600);
+            el2.classList.add('pop'); setTimeout(() => el2.remove(), 180);
+          });
+          el2.addEventListener('animationend', () => el2.remove());
+          sky.appendChild(el2);
+        }, b.t));
+      });
+      return { stop: g.finish };
+    },
+  };
+
+  window.GAMES = GAMES;               // 본 게임 8종 (진행 순서)
+  window.PRACTICE_GAME = PRACTICE_GAME;
+  window.GAME = id => id === PRACTICE_GAME.id ? PRACTICE_GAME : GAMES.find(g => g.id === id);
 })();

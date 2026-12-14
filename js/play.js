@@ -91,7 +91,7 @@
       const g = S.game && GAME(S.game.id);
       if (S.phase === 'intro' && g) {
         app.append(h('div', { class: 'p-card intro' },
-          S.game.practice ? h('span', { class: 'chip yellow' }, '🎯 연습 게임 · 점수 미반영') : null,
+          S.game.practice ? h('span', { class: 'chip yellow' }, '🎈 연습 게임 · 점수 미반영') : null,
           h('div', { class: 'em' }, g.emoji), h('h2', null, g.name),
           h('ul', null, g.rules.map(r => h('li', null, r))),
           g.example ? g.example() : null,
@@ -196,7 +196,7 @@
     screen = 'game'; screenSig = '';
     app.className = 'p-app game';
     app.innerHTML = '';
-    const cd = h('div', { class: 'p-count' }, h('small', null, (game.practice ? '🎯 연습 · ' : '') + g.emoji + ' ' + g.name), h('b', null, '3'));
+    const cd = h('div', { class: 'p-count' }, h('small', null, (game.practice ? '🎈 연습 · ' : '') + g.emoji + ' ' + g.name), h('b', null, '3'));
     app.append(cd);
     for (const n of ['3', '2', '1']) {
       if (my.dead) return;

@@ -244,3 +244,7 @@ body.host { height: 100vh; display: flex; flex-direction: column; overflow: hidd
 .final-list.cols3 .fl.m1.shown, .final-list.cols2 .fl.m1.shown { font-size: 1.15em; }
 .fl.shown.m1, .fl.shown.m2, .fl.shown.m3 { animation: medalIn .6s cubic-bezier(.2,1.5,.4,1); }
 @keyframes medalIn { from { transform: scale(.6); opacity: 0; } }
+.lobby-teams h2 { flex-wrap: wrap; }
+.allow-chip { border: 0; cursor: pointer; font-family: inherit; }
+.allow-chip.pink { animation: pulse2 1.6s ease-in-out infinite; }
+@keyframes pulse2 { 50% { opacity: .6; } }

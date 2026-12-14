@@ -3,7 +3,7 @@
   const { $, h } = U;
   const MAX_PLAYERS = 40;      // 30명 + 여유
   const KEY = 'dba-host-v2';
-  const PRACTICE = 'practice'; // 연습 게임(연타왕, 점수 미반영)
+  const PRACTICE = 'practice'; // 연습 게임(풍선 터뜨리기, 점수 미반영)
 
   // ---------- 저장되는 상태 ----------
   let D = U.store.get(KEY, null);
@@ -136,6 +136,14 @@
     stage.innerHTML = '';
     foot.innerHTML = '';
     ({ lobby: drawLobby, select: drawSelect, intro: drawIntro, play: drawPlay, result: drawResult, board: drawBoard, final: drawFinal })[phase]();
+    const lb = $('#lobbybtn'); if (lb) lb.classList.toggle('hidden', phase === 'lobby' || phase === 'play');
+  }
+  // 참가 대기 화면(QR·참가자 목록)으로 돌아가기 — 늦게 온 사람을 기다릴 때
+  function toLobby() {
+    if (phase === 'play') return U.toast('게임이 끝난 뒤에 돌아갈 수 있어요');
+    if (phase === 'result') { D.sel = nextUnplayed(); save(); }
+    game = null;
+    go('lobby');
   }
   // 참가자 변동 시 화면 전체를 다시 그리지 않고 필요한 부분만
   function refreshLight() {
@@ -167,12 +175,14 @@
         h('div', { class: 'jc-code' }, h('small', null, '방 코드'), h('b', null, D.room)),
         h('div', { class: 'jc-url' }, joinUrl().replace(/^https?:\/\//, '').replace(/[?&]net=local/, ''))),
       h('div', { class: 'lobby-teams' },
-        h('h2', null, '참가자 ', h('span', { id: 'pcount', class: 'chip pink' }, D.players.length + '명')),
+        h('h2', null, '참가자 ', h('span', { id: 'pcount', class: 'chip pink' }, D.players.length + '명'),
+          h('button', { class: 'chip ' + (D.allowNew ? '' : 'pink') + ' allow-chip', onclick: () => { D.allowNew = !D.allowNew; save(); publish(); redraw(); } },
+            D.allowNew ? '● 새 참가 받는 중' : '⏸ 새 참가 닫힘 · 눌러서 열기')),
         h('div', { id: 'plist' }),
         h('p', { class: 'tip' }, 'QR을 찍고 본인 아이디(닉네임)를 입력하면 참가 완료! 폰이 꺼져도 같은 아이디로 다시 들어오면 점수가 그대로예요.'))));
     foot.append(btn('설정', 'ghost', openSettings, 'S'),
-      btn('🎯 연습 게임', 'yellow', () => { D.sel = PRACTICE; save(); go('select'); next(); }),
-      btn('게임 고르러 가기', 'pink', next, 'Space'));
+      btn('🎈 연습 게임', 'yellow', () => { D.sel = PRACTICE; save(); go('select'); next(); }),
+      btn(D.history.length ? '게임 계속하기' : '게임 고르러 가기', 'pink', next, 'Space'));
     drawLobbyList();
   }
   // 참가자 칩은 새로 들어온 사람만 추가하고, 기존 칩은 접속 표시만 바꿈 (깜빡임 방지)
@@ -202,16 +212,16 @@
     const grid = h('div', { class: 'game-grid2' });
     order().forEach((key, i) => {
       const isP = key === PRACTICE;
-      const g = isP ? GAME('tap') : GAME(key);
+      const g = isP ? PRACTICE_GAME : GAME(key);
       const done = !isP && played.includes(key);
       grid.append(h('button', {
         class: 'game-card' + (isP ? ' practice' : '') + (key === D.sel ? ' sel' : '') + (done ? ' done' : ''), style: { '--gc': isP ? 'var(--yellow)' : g.color },
         onclick: () => { if (D.sel === key) next(); else { D.sel = key; save(); redraw(); } },
       },
       h('span', { class: 'ord' }, isP ? '연습' : String(i)),
-      h('span', { class: 'em' }, isP ? '🎯' : g.emoji),
+      h('span', { class: 'em' }, g.emoji),
       h('b', null, isP ? '연습 게임' : g.name),
-      h('small', null, isP ? '연타왕 · 점수 미반영' : done ? '✓ 진행 완료' : (key === 'ox' ? '마지막 게임' : ' '))));
+      h('small', null, isP ? '풍선 터뜨리기 · 점수 미반영' : done ? '✓ 진행 완료' : (key === 'ox' ? '마지막 게임' : ' '))));
     });
     const cps = checkpoints();
     stage.append(h('div', { class: 'select' },
@@ -220,7 +230,7 @@
         h('span', { class: 'chip' }, `본 게임 ${D.history.length} / ${D.planned} 진행`),
         cps.length ? h('span', { class: 'chip yellow' }, `중간 집계: ${cps.join('번째, ')}번째 게임 후`) : null),
       grid));
-    foot.append(btn('설정', 'ghost', openSettings, 'S'), btn('참가 QR', 'ghost', openQR, 'Q'),
+    foot.append(btn('← 참가 대기 화면', 'ghost', toLobby, 'L'), btn('설정', 'ghost', openSettings, 'S'), btn('참가 QR', 'ghost', openQR, 'Q'),
       btn('📊 점수 보기', 'mint', () => openBoard(0), 'B'),
       btn('최종 순위 발표', 'yellow', startFinal), btn('게임 소개', 'pink', next, 'Space'));
   }
@@ -233,7 +243,7 @@
   function drawIntro() {
     const g = GAME(game.id);
     stage.append(h('div', { class: 'intro' + (g.example ? ' has-ex' : ''), style: { '--gc': game.practice ? 'var(--yellow)' : g.color } },
-      game.practice ? h('div', { class: 'practice-badge' }, '🎯 연습 게임 · 점수에 반영되지 않아요') : null,
+      game.practice ? h('div', { class: 'practice-badge' }, '🎈 연습 게임 · 점수에 반영되지 않아요') : null,
       h('div', { class: 'em' }, g.emoji),
       h('h1', null, g.name),
       h('ol', null, g.rules.map(r => h('li', null, r))),
@@ -304,7 +314,7 @@
     const rest = rows.filter(x => x.rank > 3);
     const absent = rows.filter(x => !x.rank);
     stage.append(h('div', { class: 'result' },
-      h('h2', null, r.practice ? '🎯 연습 게임 결과' : g.emoji + ' ' + g.name + ' 결과',
+      h('h2', null, r.practice ? '🎈 연습 게임 결과' : g.emoji + ' ' + g.name + ' 결과',
         r.practice ? h('span', { class: 'chip yellow' }, '점수 미반영') : null),
       h('div', { class: 'podium' }, podium.map((x, i) => h('div', { class: 'pd p' + [2, 1, 3][i] + (x ? '' : ' empty') },
         h('div', { class: 'pd-name' }, x ? x.name : ''), h('div', { class: 'pd-disp' }, x ? x.disp : ''),
@@ -391,10 +401,14 @@
   }
   function next() {
     U.audioUnlock();
-    if (phase === 'lobby') return go('select');
+    if (phase === 'lobby') {
+      // 결과 화면에서 참가 대기로 왔다가 돌아오면, 밀린 중간 점수 집계부터
+      if (D.pendingBoard) { const m = D.pendingBoard; D.boardsShown.push(m); D.pendingBoard = 0; save(); return openBoard(m); }
+      return go('select');
+    }
     if (phase === 'select') {
       const isP = D.sel === PRACTICE;
-      game = { id: isP ? 'tap' : D.sel, seed: (Math.random() * 2 ** 31) | 0, playId: ++D.playN, practice: isP };
+      game = { id: isP ? PRACTICE_GAME.id : D.sel, seed: (Math.random() * 2 ** 31) | 0, playId: ++D.playN, practice: isP };
       save();
       return go('intro');
     }
@@ -492,7 +506,7 @@
   function startSim(g) {
     const vps = D.players.filter(p => p.virtual);
     if (!vps.length) return;
-    const dur = { tap: 10, stop10: 10, reaction: 18, math: 20, stroop: 20, mole: 20, numbers: 20, ox: 45 }[g.id] * 1000;
+    const dur = { balloon: 15, tap: 10, stop10: 10, reaction: 18, math: 20, stroop: 20, mole: 20, numbers: 20, ox: 45 }[g.id] * 1000;
     vps.forEach(p => {
       const sp = 0.7 + Math.random() * 0.6;
       vt[p.id] = { v: 0, done: false, end: 2400 + dur * (g.id === 'numbers' || g.id === 'stop10' ? sp : 1), sp };
@@ -504,12 +518,12 @@
         const s = vt[p.id]; if (!s || s.done) return;
         const f = U.clamp(el / (s.end - 2400), 0, 1);
         if (g.live === 'steps') s.v = Math.floor(f * g.steps);
-        else if (g.live === 'count') s.v = Math.floor(f * ({ tap: 70, math: 12, stroop: 15, mole: 16 }[g.id]) * s.sp);
+        else if (g.live === 'count') s.v = Math.floor(f * ({ balloon: 28, tap: 70, math: 12, stroop: 15, mole: 16 }[g.id]) * s.sp);
         if (el >= s.end - 2400) {
           s.done = true;
           const R = Math.random;
           const fin = {
-            tap: () => [s.v, s.v + '회'], math: () => [s.v, s.v + '문제'], stroop: () => [s.v, s.v + '개'], mole: () => [s.v, s.v + '점'],
+            balloon: () => [s.v, s.v + '개'], tap: () => [s.v, s.v + '회'], math: () => [s.v, s.v + '문제'], stroop: () => [s.v, s.v + '개'], mole: () => [s.v, s.v + '점'],
             stop10: () => { const t2 = 10 + (R() - 0.5) * 2.4; return [-Math.round(Math.abs(t2 - 10) * 1000), t2.toFixed(2) + '초']; },
             reaction: () => { const a = Math.round(230 + R() * 200); return [-a, a + 'ms']; },
             numbers: () => { const ms = Math.round(s.end - 2400); return [1600000 - ms, (ms / 1000).toFixed(2) + '초']; },
@@ -571,7 +585,7 @@
           h('button', { class: 'btn sm ghost', onclick: () => { if (!D.history.length) return U.toast('취소할 결과가 없어요'); if (confirm('직전 게임 결과를 취소할까요?')) { undoLast(); draw(); } } }, '직전 결과 취소'),
           h('button', { class: 'btn sm ghost', onclick: () => { if (!confirm('점수만 모두 0으로 돌릴까요? (참가자는 유지)')) return; D.players.forEach(p => p.pts = 0); D.history = []; D.boardsShown = []; D.pendingBoard = 0; D.sel = PRACTICE; lastResult = null; save(); publish(); draw(); } }, '점수 초기화'),
           h('button', { class: 'btn sm ghost del', onclick: () => { if (!confirm('새 방을 만들까요? 참가자·점수가 모두 지워지고 방 코드가 바뀌어요.')) return; D = newData(); save(); location.reload(); } }, '새 방 만들기')),
-        h('p', { class: 'tip' }, '단축키 · Space/Enter/PageDown 다음 · ←→ 게임 고르기 · B 점수 보기 · Q 참가 QR · F 전체 화면 · S 설정 · Esc 뒤로'));
+        h('p', { class: 'tip' }, '단축키 · Space/Enter/PageDown 다음 · ←→ 게임 고르기 · B 점수 보기 · L 참가 대기 화면 · Q 참가 QR · F 전체 화면 · S 설정 · Esc 뒤로'));
     };
     draw();
     modal('설정', body, redraw);
@@ -585,6 +599,7 @@
     if (k === ' ' || k === 'Enter' || k === 'PageDown') { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); next(); }
     else if (k === 'Escape' || k === 'PageUp') back();
     else if (k === 'q' || k === 'Q') openQR();
+    else if (k === 'l' || k === 'L') { if (phase !== 'lobby') toLobby(); }
     else if (k === 'f' || k === 'F') U.fullscreen();
     else if (k === 's' || k === 'S') openSettings();
     else if ((k === 'b' || k === 'B') && phase === 'select') openBoard(0);
@@ -599,6 +614,7 @@
   net = Net.host(D.room, onMsg, st => { netInfo = st; try { drawStatus(); } catch (e) { } });
   $('#fs').onclick = U.fullscreen;
   $('#qrbtn').onclick = openQR;
+  $('#lobbybtn').onclick = toLobby;
   if (!order().includes(D.sel)) D.sel = PRACTICE;
   lastResult = D.history[D.history.length - 1] || null;
   phase = D.players.length ? 'select' : 'lobby';
