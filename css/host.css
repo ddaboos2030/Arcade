@@ -248,3 +248,21 @@ body.host { height: 100vh; display: flex; flex-direction: column; overflow: hidd
 .allow-chip { border: 0; cursor: pointer; font-family: inherit; }
 .allow-chip.pink { animation: pulse2 1.6s ease-in-out infinite; }
 @keyframes pulse2 { 50% { opacity: .6; } }
+
+/* 게임 선택 화면: 대형 스크린 뒤쪽에서도 보이도록 글자 크게 (화면 높이에 비례) */
+.ph-select .select { gap: 1.8vh; }
+.ph-select .sel-head h2 { font-size: clamp(28px, 4.8vh, 60px); letter-spacing: -0.04em; }
+.ph-select .sel-head .chip { font-size: clamp(15px, 2.2vh, 28px); padding: .35em .9em; }
+.ph-select .game-grid2 { gap: 1.2vw; }
+.ph-select .game-grid2 .game-card { gap: .6vh; padding: 3vh .6vw 2vh; border-width: 5px; }
+.ph-select .game-card .em { font-size: clamp(40px, 8.5vh, 100px); line-height: 1.1; }
+.ph-select .game-card b { font-size: clamp(22px, 4vh, 50px); line-height: 1.2; text-align: center; letter-spacing: -0.03em; text-wrap: balance; }
+.ph-select .game-card small { font-size: clamp(14px, 2.3vh, 28px); color: var(--ink-2); font-weight: 700; text-align: center; }
+.ph-select .game-card .ord { font-size: clamp(16px, 2.8vh, 34px); top: 1vh; left: .8vw; padding: .1em .6em; color: var(--ink); background: var(--yellow-xl); }
+.ph-select .game-card.sel .ord { background: var(--pink); color: #fff; }
+.ph-select .game-grid2 .game-card.practice .em { font-size: clamp(56px, 13vh, 150px); }
+.ph-select .game-grid2 .game-card.practice b { font-size: clamp(26px, 4.8vh, 60px); }
+.ph-select .game-card.sel { border-width: 6px; box-shadow: 0 10px 30px rgba(227,25,125,.18); }
+.ph-select .game-card.done { opacity: .5; }
+.stage.ph-select + .h-foot .btn { font-size: clamp(15px, 2.2vh, 28px); padding: .7em 1.2em; }
+.stage.ph-select + .h-foot kbd { font-size: .6em; }
