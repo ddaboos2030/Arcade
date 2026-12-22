@@ -11,7 +11,7 @@
   function newData() {
     return {
       room: U.roomCode(), players: [], who: {}, allowNew: true, history: [], playN: 0,
-      sel: PRACTICE, planned: GAMES.length, boardsShown: [], pendingBoard: 0,
+      sel: PRACTICE, planned: GAMES.length, gamesN: GAMES.length, boardsShown: [], pendingBoard: 0,
     };
   }
   const save = () => U.store.set(KEY, D);
@@ -506,10 +506,10 @@
   function startSim(g) {
     const vps = D.players.filter(p => p.virtual);
     if (!vps.length) return;
-    const dur = { balloon: 15, tap: 10, stop10: 10, reaction: 18, math: 20, stroop: 20, mole: 20, numbers: 20, ox: 45 }[g.id] * 1000;
+    const dur = { balloon: 15, tap: 10, stop10: 10, reaction: 18, math: 20, stroop: 20, mole: 20, numbers: 20, ox: 45, pairs: 30, typo: 20, area: 20, timing: 25 }[g.id] * 1000;
     vps.forEach(p => {
       const sp = 0.7 + Math.random() * 0.6;
-      vt[p.id] = { v: 0, done: false, end: 2400 + dur * (g.id === 'numbers' || g.id === 'stop10' ? sp : 1), sp };
+      vt[p.id] = { v: 0, done: false, end: 2400 + dur * (g.id === 'numbers' || g.id === 'stop10' || g.id === 'pairs' ? sp : 1), sp };
     });
     clearInterval(simTimer);
     simTimer = setInterval(() => {
@@ -518,7 +518,7 @@
         const s = vt[p.id]; if (!s || s.done) return;
         const f = U.clamp(el / (s.end - 2400), 0, 1);
         if (g.live === 'steps') s.v = Math.floor(f * g.steps);
-        else if (g.live === 'count') s.v = Math.floor(f * ({ balloon: 28, tap: 70, math: 12, stroop: 15, mole: 16 }[g.id]) * s.sp);
+        else if (g.live === 'count') s.v = Math.floor(f * ({ balloon: 28, tap: 70, math: 12, stroop: 15, mole: 16, typo: 9, area: 11 }[g.id]) * s.sp);
         if (el >= s.end - 2400) {
           s.done = true;
           const R = Math.random;
@@ -527,6 +527,9 @@
             stop10: () => { const t2 = 10 + (R() - 0.5) * 2.4; return [-Math.round(Math.abs(t2 - 10) * 1000), t2.toFixed(2) + '초']; },
             reaction: () => { const a = Math.round(230 + R() * 200); return [-a, a + 'ms']; },
             numbers: () => { const ms = Math.round(s.end - 2400); return [1600000 - ms, (ms / 1000).toFixed(2) + '초']; },
+            typo: () => [s.v, s.v + '개'], area: () => [s.v, s.v + '개'],
+            pairs: () => { const ms = Math.round(s.end - 2400); return [1000000 - ms, (ms / 1000).toFixed(2) + '초']; },
+            timing: () => { const t = Math.round(220 + R() * 260); return [t, t + '점']; },
             ox: () => { const c = 2 + Math.floor(R() * 5); return [c * 100000 + Math.round(R() * 3000), c + '/6']; },
           }[g.id]();
           s.score = fin[0]; s.disp = fin[1];
@@ -616,6 +619,11 @@
   $('#qrbtn').onclick = openQR;
   $('#lobbybtn').onclick = toLobby;
   if (!order().includes(D.sel)) D.sel = PRACTICE;
+  // 게임 수가 바뀐 버전으로 처음 열 때: '본 게임 수'를 기본값으로 두었고 아직 시작 전이면 새 게임 수로 맞춤
+  if (D.gamesN !== GAMES.length) {
+    if (!D.history.length && (D.planned === (D.gamesN || 8))) D.planned = GAMES.length;
+    D.gamesN = GAMES.length; save();
+  }
   lastResult = D.history[D.history.length - 1] || null;
   phase = D.players.length ? 'select' : 'lobby';
   publish(); redraw();

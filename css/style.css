@@ -126,3 +126,8 @@ input.field:focus, textarea.field:focus { border-color: var(--mint); }
 p, li, small, .p-tip, .g-hint, .ox-fb, .tip, figcaption { text-wrap: pretty; }
 h1, h2, h3, .p-card h2, .p-soft, .p-tip, .p-card li, .ox-q, .ox-fb, .g-done span, .p-big, .toast { text-wrap: balance; }
 .toast { max-width: calc(100vw - 32px); text-align: center; line-height: 1.45; border-radius: 18px; }
+.game-example .ex-typo { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 10px; justify-content: center; font-weight: 800; font-size: 1.1em; }
+.game-example .ex-typo .odd { color: var(--pink); text-decoration: underline wavy; }
+.game-example .ex-area { display: flex; gap: 12px; align-items: center; justify-content: center; font-weight: 900; font-size: 1.4em; margin-bottom: 4px; }
+.game-example .ex-area em { font-style: normal; color: var(--ink-3); font-size: .7em; }
+.game-example .ex-area .ans { color: var(--mint-d); text-decoration: underline; }

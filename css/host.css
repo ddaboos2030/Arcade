@@ -266,3 +266,13 @@ body.host { height: 100vh; display: flex; flex-direction: column; overflow: hidd
 .ph-select .game-card.done { opacity: .5; }
 .stage.ph-select + .h-foot .btn { font-size: clamp(15px, 2.2vh, 28px); padding: .7em 1.2em; }
 .stage.ph-select + .h-foot kbd { font-size: .6em; }
+
+/* 본 게임 12종: 4열 × 3줄 */
+.ph-select .game-grid2 { grid-template-rows: repeat(3, 1fr); gap: 1vh 1vw; }
+.ph-select .game-grid2 .game-card.practice { grid-row: 1 / span 3; }
+.ph-select .game-grid2 .game-card { padding: 2.2vh .5vw 1.2vh; gap: .3vh; }
+.ph-select .game-card .em { font-size: clamp(32px, 6vh, 72px); }
+.ph-select .game-card b { font-size: clamp(20px, 3.4vh, 42px); }
+.ph-select .game-card small { font-size: clamp(13px, 1.9vh, 24px); }
+.ph-select .game-card .ord { font-size: clamp(14px, 2.4vh, 30px); }
+.ph-select .game-card small:empty { display: none; }

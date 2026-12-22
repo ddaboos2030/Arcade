@@ -156,3 +156,41 @@ body.player { min-height: 100vh; min-height: 100dvh; display: flex; flex-directi
 @keyframes rise { to { transform: translateY(calc(-100vh - 120px)); } }
 .balloon-plus { position: absolute; transform: translate(-50%, 0); font-weight: 900; font-size: 26px; color: var(--pink); pointer-events: none; animation: plusUp .6s ease-out forwards; }
 @keyframes plusUp { to { transform: translate(-50%, -40px); opacity: 0; } }
+
+/* 같은 그림 찾기 */
+.pair-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 440px; }
+.pcard { aspect-ratio: 3 / 4; border: 0; border-radius: 16px; position: relative; background: var(--mint); box-shadow: 0 5px 0 var(--mint-d); padding: 0; touch-action: none; }
+.pcard .back, .pcard .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; transition: opacity .18s; }
+.pcard .back img { width: 55%; filter: brightness(0) invert(1); opacity: .9; }
+.pcard .face { background: #fff; font-size: clamp(30px, 10vw, 44px); opacity: 0; }
+.pcard.open .face { opacity: 1; }
+.pcard.open { box-shadow: 0 5px 0 var(--line); }
+.pcard.done .face { background: var(--yellow-xl); }
+.pcard.done { box-shadow: none; opacity: .75; }
+
+/* 오타 찾기 */
+.typo-grid { display: grid; gap: 8px; width: 100%; max-width: 440px; }
+.typo-grid .tw { border: 0; border-radius: 14px; background: #fff; box-shadow: 0 4px 0 var(--line); font-weight: 800; padding: 14px 2px; font-size: clamp(16px, 5.4vw, 24px); }
+.typo-grid.c4 .tw { font-size: clamp(14px, 4.4vw, 20px); padding: 12px 2px; }
+.typo-grid.c5 .tw { font-size: clamp(12px, 3.6vw, 17px); padding: 11px 1px; }
+.typo-grid .tw.wrong { background: var(--pink); color: #fff; }
+
+/* 더 넓은 집 고르기 */
+.area-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 440px; }
+.area-btn { flex: 1; border: 0; border-radius: 24px; padding: 26px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; }
+.area-btn.c0 { background: var(--mint); box-shadow: 0 7px 0 var(--mint-d); }
+.area-btn.c1 { background: var(--pink); box-shadow: 0 7px 0 #a80f5b; }
+.area-btn .house { font-size: 44px; }
+.area-btn b { font-size: clamp(30px, 10vw, 42px); font-weight: 900; }
+.area-btn:active { transform: translateY(4px); }
+.area-btn.wrong { filter: grayscale(.8); opacity: .6; }
+.area-vs { font-weight: 900; color: var(--ink-3); font-size: 18px; }
+
+/* 타이밍 맞히기 */
+.tm-bar { position: relative; width: 100%; max-width: 440px; height: 64px; background: #f4efe2; border-radius: 18px; overflow: hidden; }
+.tm-zone { position: absolute; top: 0; bottom: 0; width: 16%; background: var(--yellow-l); }
+.tm-center { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--yellow); }
+.tm-mark { position: absolute; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; border-radius: 6px; background: var(--pink); box-shadow: 0 0 0 3px #fff; }
+.tm-fb { min-height: 34px; font-size: 24px; font-weight: 900; }
+.tm-fb.good { color: var(--mint-d); } .tm-fb.mid { color: #B8900A; } .tm-fb.bad { color: var(--pink); }
+.tm-btn { width: 52vw; max-width: 230px; font-size: 40px; }

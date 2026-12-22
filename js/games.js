@@ -1,4 +1,4 @@
-/* 따부스 오락실 — 미니게임 8종 + 연습 게임(풍선 터뜨리기)
+/* 따부스 오락실 — 미니게임 12종 + 연습 게임(풍선 터뜨리기)
  * 각 게임: play(el, ctx) → { stop() }
  *   ctx.rng      같은 판이면 모든 폰에서 같은 난수
  *   ctx.report(v) 진행 상황(큰 화면 중계용)
@@ -329,7 +329,204 @@
     },
   });
 
-  /* 8. 부동산 OX 퀴즈 */
+  /* 8. 같은 그림 찾기 (짝 맞추기) */
+  GAMES.push({
+    id: 'pairs', name: '같은 그림 찾기', emoji: '🃏', color: 'var(--yellow)', sec: 60, live: 'steps', steps: 6,
+    rules: ['처음 3초 동안 카드 12장이 모두 보여요. 잘 외워 두세요!', '카드 두 장을 뒤집어 같은 그림끼리 짝을 맞추세요', '6쌍을 가장 빨리 찾은 사람이 1등'],
+    play(el, ctx) {
+      const icons = ['🏠', '🏢', '🔑', '💰', '🏦', '📄'];
+      const deck = ctx.rng.shuffle(icons.concat(icons));
+      let open = [], matched = 0, lock = true;
+      const t0 = performance.now();
+      const hint = h('div', { class: 'g-hint big' }, '잘 외워 두세요! 👀');
+      const grid = h('div', { class: 'pair-grid' });
+      const g = timed(el, ctx, '같은 그림 찾기', this.sec, () => {
+        if (matched < 6) ctx.done(matched * 100000 - 99999, matched + '쌍');
+      });
+      const cards = deck.map((ic, i) => {
+        const c = h('button', { class: 'pcard open' }, h('span', { class: 'back' }, h('img', { src: 'img/logo-mark.png', alt: '' })), h('span', { class: 'face' }, ic));
+        c.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (lock || g.ended || c.classList.contains('open')) return;
+          c.classList.add('open'); open.push(i); U.sfx.pop();
+          if (open.length < 2) return;
+          const [a, b] = open; open = [];
+          if (deck[a] === deck[b]) {
+            matched++; cards[a].classList.add('done'); cards[b].classList.add('done');
+            U.sfx.ok(); ctx.report(matched);
+            hint.textContent = `짝 ${matched} / 6`;
+            if (matched === 6) {
+              const ms = performance.now() - t0;
+              hint.textContent = `완료! ${(ms / 1000).toFixed(2)}초`;
+              ctx.done(1000000 - Math.round(ms), (ms / 1000).toFixed(2) + '초');
+              g.finish();
+            }
+          } else {
+            lock = true; U.sfx.bad();
+            setTimeout(() => { cards[a].classList.remove('open'); cards[b].classList.remove('open'); lock = false; }, 650);
+          }
+        });
+        grid.append(c);
+        return c;
+      });
+      el.appendChild(h('div', { class: 'g-body center' }, hint, grid));
+      // 처음 3초 공개 후 모두 뒤집기
+      setTimeout(() => {
+        if (g.ended) return;
+        cards.forEach(c => c.classList.remove('open'));
+        lock = false; hint.textContent = '짝 0 / 6';
+      }, 3000);
+      return { stop: g.finish };
+    },
+  });
+
+  /* 9. 오타 찾기 */
+  const TYPOS = [
+    ['아파트', '아파드'], ['청약', '청악'], ['월세', '윌세'], ['매매', '메매'], ['분양', '분앙'],
+    ['잔금', '잔급'], ['등기', '둥기'], ['역세권', '역세귄'], ['재건축', '재견축'], ['따부스', '따부수'],
+    ['부동산', '부둥산'], ['계약금', '게약금'], ['중도금', '중도굼'], ['전세', '젼세'],
+  ];
+  GAMES.push({
+    id: 'typo', name: '오타 찾기', emoji: '🔍', color: 'var(--mint)', sec: 20, live: 'count', unit: '개',
+    rules: ['같은 단어들 사이에 숨은 오타 하나를 찾아 터치!', '찾을수록 칸이 많아져요', '틀리면 잠깐 멈춰요'],
+    example() {
+      return h('div', { class: 'game-example' }, h('div', { class: 'ex-title' }, '예시'),
+        h('div', { class: 'ex-typo' }, ['청약', '청약', '청약', '청악', '청약', '청약'].map(w => h('span', { class: w === '청악' ? 'odd' : '' }, w))),
+        h('div', { class: 'ex-ans' }, '정답 → ', h('b', null, '청악')));
+    },
+    play(el, ctx) {
+      const r = ctx.rng;
+      const SIZES = [[3, 3], [4, 3], [4, 4], [4, 5], [5, 5]]; // [열, 행]
+      let n = 0, lock = false;
+      const hint = h('div', { class: 'g-hint' }, '다른 글자 하나를 찾아 터치! · 0개');
+      const grid = h('div', { class: 'typo-grid' });
+      const g = timed(el, ctx, '오타 찾기', this.sec, () => ctx.done(n, n + '개'));
+      el.appendChild(h('div', { class: 'g-body center' }, hint, grid));
+      function make() {
+        const [cols, rows] = SIZES[Math.min(n, SIZES.length - 1)];
+        const total = cols * rows;
+        const [ok, bad] = r.pick(TYPOS);
+        const odd = r.int(0, total - 1);
+        grid.innerHTML = '';
+        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        grid.className = 'typo-grid c' + cols;
+        for (let i = 0; i < total; i++) {
+          const b = h('button', { class: 'tw' }, i === odd ? bad : ok);
+          b.addEventListener('pointerdown', e => {
+            e.preventDefault(); if (lock || g.ended) return;
+            if (i === odd) { n++; hint.textContent = '다른 글자 하나를 찾아 터치! · ' + n + '개'; ctx.report(n); U.sfx.ok(); make(); }
+            else { U.sfx.bad(); U.vibrate(80); b.classList.add('wrong'); lock = true; setTimeout(() => { lock = false; b.classList.remove('wrong'); }, 600); }
+          });
+          grid.append(b);
+        }
+      }
+      make();
+      return { stop: g.finish };
+    },
+  });
+
+  /* 10. 더 넓은 집 고르기 (㎡ ↔ 평) */
+  const PY = 3.3058;
+  GAMES.push({
+    id: 'area', name: '더 넓은 집 고르기', emoji: '📐', color: 'var(--pink)', sec: 20, live: 'count', unit: '개',
+    rules: ['두 집 중 더 넓은 쪽을 고르세요', '㎡와 평이 섞여 나와요 · 1평 ≈ 3.3㎡', '틀리면 잠깐 멈춰요'],
+    example() {
+      return h('div', { class: 'game-example' }, h('div', { class: 'ex-title' }, '예시'),
+        h('div', { class: 'ex-area' }, h('span', null, '84㎡'), h('em', null, 'vs'), h('span', { class: 'ans' }, '30평')),
+        h('div', { class: 'ex-ans' }, '30평 = 약 99㎡ → 정답 ', h('b', null, '30평')));
+    },
+    play(el, ctx) {
+      const r = ctx.rng;
+      let n = 0, lock = false;
+      const hint = h('div', { class: 'g-hint' }, '더 넓은 집은? · 1평 ≈ 3.3㎡ · 0개');
+      const row = h('div', { class: 'area-row' });
+      const g = timed(el, ctx, '더 넓은 집 고르기', this.sec, () => ctx.done(n, n + '개'));
+      el.appendChild(h('div', { class: 'g-body center' }, hint, row));
+      function make() {
+        const m2 = r.int(33, 135);
+        const sign = r() < 0.5 ? -1 : 1;
+        const p = Math.max(5, Math.round(m2 / PY * (1 + sign * (0.1 + r() * 0.22))));
+        const a = { label: m2 + '㎡', size: m2 }, b = { label: p + '평', size: p * PY };
+        const opts = r() < 0.5 ? [a, b] : [b, a];
+        const win = a.size > b.size ? a : b;
+        row.innerHTML = '';
+        opts.forEach((o, k) => {
+          const btn = h('button', { class: 'area-btn c' + k }, h('span', { class: 'house' }, '🏠'), h('b', null, o.label));
+          btn.addEventListener('pointerdown', e => {
+            e.preventDefault(); if (lock || g.ended) return;
+            if (o === win) { n++; hint.textContent = '더 넓은 집은? · 1평 ≈ 3.3㎡ · ' + n + '개'; ctx.report(n); U.sfx.ok(); make(); }
+            else { U.sfx.bad(); U.vibrate(80); btn.classList.add('wrong'); lock = true; setTimeout(() => { lock = false; make(); }, 700); }
+          });
+          row.append(btn);
+          if (k === 0) row.append(h('div', { class: 'area-vs' }, 'VS'));
+        });
+      }
+      make();
+      return { stop: g.finish };
+    },
+  });
+
+  /* 11. 타이밍 맞히기 */
+  GAMES.push({
+    id: 'timing', name: '타이밍 맞히기', emoji: '🎯', color: 'var(--yellow)', sec: 45, live: 'steps', steps: 5,
+    rules: ['좌우로 움직이는 막대가 노란 칸 한가운데 올 때 터치!', '5번 도전, 한가운데에 가까울수록 높은 점수 (최대 100점)', '갈수록 빨라져요'],
+    play(el, ctx) {
+      const r = ctx.rng;
+      const R = 5;
+      const speeds = [55, 70, 85, 100, 120];                 // 초당 막대 폭의 %
+      const centers = Array.from({ length: R }, () => 20 + r() * 60);
+      const top = topBar(el, '타이밍 맞히기', 0);
+      const info = h('div', { class: 'g-hint big' }, `1 / ${R} · 0점`);
+      const zone = h('i', { class: 'tm-zone' });
+      const mark = h('i', { class: 'tm-mark' });
+      const bar = h('div', { class: 'tm-bar' }, zone, h('i', { class: 'tm-center' }), mark);
+      const fb = h('div', { class: 'tm-fb' }, '');
+      const btn = h('button', { class: 'big-round pink tm-btn' }, 'STOP');
+      el.appendChild(h('div', { class: 'g-body center' }, info, bar, fb, btn));
+      let round = 0, total = 0, t0 = 0, raf, waiting = false, finished = false, tm;
+      const pos = () => {
+        const d = ((performance.now() - t0) / 1000) * speeds[round] % 200; // 0→100→0 왕복
+        return d <= 100 ? d : 200 - d;
+      };
+      function start() {
+        if (round >= R) return finish();
+        const c = centers[round];
+        zone.style.left = (c - 8) + '%'; bar.querySelector('.tm-center').style.left = c + '%';
+        info.textContent = `${round + 1} / ${R} · ${total}점`;
+        fb.textContent = ''; btn.disabled = false; waiting = true;
+        t0 = performance.now();
+        const loop = () => {
+          mark.style.left = pos() + '%';
+          if (performance.now() - t0 > 7000) return hit(true); // 7초 안에 안 누르면 0점
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+      }
+      function hit(timeout) {
+        if (!waiting || finished) return; waiting = false; cancelAnimationFrame(raf);
+        const p = pos(); mark.style.left = p + '%';
+        const err = Math.abs(p - centers[round]);
+        const pts = timeout ? 0 : Math.max(0, Math.round(100 - err * 5));
+        total += pts; round++; ctx.report(round);
+        fb.textContent = timeout ? '시간 초과! 0점' : pts >= 95 ? `완벽해요! +${pts}점 🎯` : `+${pts}점`;
+        fb.className = 'tm-fb ' + (pts >= 80 ? 'good' : pts >= 40 ? 'mid' : 'bad');
+        pts >= 40 ? U.sfx.ok() : U.sfx.bad();
+        btn.disabled = true;
+        tm = setTimeout(start, 1100);
+      }
+      function finish() {
+        if (finished) return; finished = true; cancelAnimationFrame(raf); clearTimeout(tm);
+        btn.disabled = true; top.text('완료');
+        info.textContent = `총 ${total}점`;
+        ctx.done(total, total + '점');
+      }
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); hit(false); });
+      start();
+      return { stop: finish };
+    },
+  });
+
+  /* 12. 부동산 OX 퀴즈 (항상 마지막) */
   // 2030 부린이도 풀 수 있는 기초 상식
   const OX = [
     ['전세는 보증금을 맡기고, 매달 월세 없이 사는 방식이다.', true, '계약이 끝나면 보증금을 돌려받아요.'],
@@ -450,7 +647,7 @@
     },
   };
 
-  window.GAMES = GAMES;               // 본 게임 8종 (진행 순서)
+  window.GAMES = GAMES;               // 본 게임 12종 (진행 순서, OX 퀴즈가 마지막)
   window.PRACTICE_GAME = PRACTICE_GAME;
   window.GAME = id => id === PRACTICE_GAME.id ? PRACTICE_GAME : GAMES.find(g => g.id === id);
 })();
