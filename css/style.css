@@ -131,3 +131,6 @@ h1, h2, h3, .p-card h2, .p-soft, .p-tip, .p-card li, .ox-q, .ox-fb, .g-done span
 .game-example .ex-area { display: flex; gap: 12px; align-items: center; justify-content: center; font-weight: 900; font-size: 1.4em; margin-bottom: 4px; }
 .game-example .ex-area em { font-style: normal; color: var(--ink-3); font-size: .7em; }
 .game-example .ex-area .ans { color: var(--mint-d); text-decoration: underline; }
+
+.game-example .ex-area span { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.game-example .ex-area small { font-size: .45em; font-weight: 700; color: var(--ink-2); }

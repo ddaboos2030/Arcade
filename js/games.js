@@ -429,16 +429,16 @@
   const PY = 3.3058;
   GAMES.push({
     id: 'area', name: '더 넓은 집 고르기', emoji: '📐', color: 'var(--pink)', sec: 20, live: 'count', unit: '개',
-    rules: ['두 집 중 더 넓은 쪽을 고르세요', '㎡와 평이 섞여 나와요 · 1평 ≈ 3.3㎡', '틀리면 잠깐 멈춰요'],
+    rules: ['두 집 중 더 넓은 쪽을 고르세요', '둘 다 공급면적 기준이에요 (전용면적 아님)', '㎡와 평이 섞여 나와요 · 1평 ≈ 3.3㎡', '틀리면 잠깐 멈춰요'],
     example() {
       return h('div', { class: 'game-example' }, h('div', { class: 'ex-title' }, '예시'),
-        h('div', { class: 'ex-area' }, h('span', null, '84㎡'), h('em', null, 'vs'), h('span', { class: 'ans' }, '30평')),
+        h('div', { class: 'ex-area' }, h('span', null, h('small', null, '공급면적'), '84㎡'), h('em', null, 'vs'), h('span', { class: 'ans' }, h('small', null, '공급면적'), '30평')),
         h('div', { class: 'ex-ans' }, '30평 = 약 99㎡ → 정답 ', h('b', null, '30평')));
     },
     play(el, ctx) {
       const r = ctx.rng;
       let n = 0, lock = false;
-      const hint = h('div', { class: 'g-hint' }, '더 넓은 집은? · 1평 ≈ 3.3㎡ · 0개');
+      const hint = h('div', { class: 'g-hint' }, '공급면적이 더 넓은 집은? · 1평 ≈ 3.3㎡ · 0개');
       const row = h('div', { class: 'area-row' });
       const g = timed(el, ctx, '더 넓은 집 고르기', this.sec, () => ctx.done(n, n + '개'));
       el.appendChild(h('div', { class: 'g-body center' }, hint, row));
@@ -451,10 +451,10 @@
         const win = a.size > b.size ? a : b;
         row.innerHTML = '';
         opts.forEach((o, k) => {
-          const btn = h('button', { class: 'area-btn c' + k }, h('span', { class: 'house' }, '🏠'), h('b', null, o.label));
+          const btn = h('button', { class: 'area-btn c' + k }, h('span', { class: 'house' }, '🏠'), h('small', { class: 'area-kind' }, '공급면적'), h('b', null, o.label));
           btn.addEventListener('pointerdown', e => {
             e.preventDefault(); if (lock || g.ended) return;
-            if (o === win) { n++; hint.textContent = '더 넓은 집은? · 1평 ≈ 3.3㎡ · ' + n + '개'; ctx.report(n); U.sfx.ok(); make(); }
+            if (o === win) { n++; hint.textContent = '공급면적이 더 넓은 집은? · 1평 ≈ 3.3㎡ · ' + n + '개'; ctx.report(n); U.sfx.ok(); make(); }
             else { U.sfx.bad(); U.vibrate(80); btn.classList.add('wrong'); lock = true; setTimeout(() => { lock = false; make(); }, 700); }
           });
           row.append(btn);
